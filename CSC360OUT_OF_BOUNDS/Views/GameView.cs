@@ -19,7 +19,7 @@ public class GameView
         return _input.ReadLine();
     }
 
-    public void ShowIntroduction(Player player)
+    public void DisplayIntro(Player player)
     {
         // TODO: more robust introduction
         _output.WriteLine();
@@ -27,7 +27,8 @@ public class GameView
         _output.WriteLine("When you open your eyes, the hallway you fell from is gone.");
     }
 
-    public void ShowRoom(Room room)
+    // TODO: Room ASCII art???? Maybe room shape for displaying map
+    public void DisplayRoom(Room room)
     {
         _output.WriteLine();
         _output.WriteLine(room.Name);

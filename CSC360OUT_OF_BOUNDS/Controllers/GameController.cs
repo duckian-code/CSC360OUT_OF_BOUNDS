@@ -28,11 +28,11 @@ public class GameController
         } while (string.IsNullOrWhiteSpace(name));
 
         var player = new Player(name.Trim());
-        _view.ShowIntroduction(player);
+        _view.DisplayIntro(player);
 
         var room = RoomFactory.CreateStartingRoom();
         CurrentPlayer = player;
         CurrentRoom = room;
-        _view.ShowRoom(room);
+        _view.DisplayRoom(room);
     }
 }
