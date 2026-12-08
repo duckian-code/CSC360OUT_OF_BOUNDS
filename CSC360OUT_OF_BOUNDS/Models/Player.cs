@@ -18,6 +18,7 @@ public class Player : IItemUseTarget
     public int Health { get; private set; }
     public int Hunger { get; private set; }
     public int Defence { get; private set; }
+    public Room? CurrentRoom { get; internal set; }
 
     public void RestoreHunger(int amount)
     {

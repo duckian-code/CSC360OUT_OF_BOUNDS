@@ -39,4 +39,23 @@ public class GameView
             _output.WriteLine($"- {item.Name} — {item.Description}");
         }
     }
+
+    public int? ReadDirection()
+    {
+        while (true)
+        {
+            _output.WriteLine("Which direction would you like to go? (1-4)");
+            string? input = _input.ReadLine();
+
+            if (input is null)
+            {
+                return null;
+            }
+
+            if (int.TryParse(input, out int direction) && direction is >= 1 and <= 4)
+            {
+                return direction;
+            }
+        }
+    }
 }
