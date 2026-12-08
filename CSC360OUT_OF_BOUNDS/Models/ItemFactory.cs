@@ -8,6 +8,7 @@ public static class ItemFactory
         {
             ItemType.Food => new FoodItem(name, description, value),
             ItemType.Wearable => new Wearable(name, description, value),
+            ItemType.Weapon => new Weapon(name, description, value),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown item type.")
         };
     }
