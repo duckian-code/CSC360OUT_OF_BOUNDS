@@ -21,10 +21,6 @@ public class GameController
 
         do {
             name = _view.ReadPlayerName();
-            if (name is null)
-            {
-                return;
-            }
         } while (string.IsNullOrWhiteSpace(name));
 
         var player = new Player(name.Trim());
@@ -32,11 +28,5 @@ public class GameController
 
         var roomEntryFacade = new RoomEntry(player, _view);
         roomEntryFacade.EnterStarterRoom();
-
-        while (player.Health > 0)
-        {
-            // facade for gameplay loop - handles enemy management, player interactions, etc
-            roomEntryFacade.Enter(player.CurrentRoom);
-        }
     }
 }

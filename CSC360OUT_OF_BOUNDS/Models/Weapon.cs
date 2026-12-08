@@ -9,5 +9,5 @@ public sealed class Weapon : Item
 
     public int Damage { get; }
 
-    public override void Use(IItemUseTarget target) => target.TakeDamage(Damage);
+    public override void Use(IItemUseTarget target) => target.SetDamage(Damage);
 }

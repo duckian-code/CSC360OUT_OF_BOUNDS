@@ -28,8 +28,8 @@ public static class RoomFactory
         var room = new Room("Level 0", "Fluorescent lights hum above yellow wallpaper and damp carpet.");
 
         room.Items.Add(ItemFactory.Create(ItemType.Food, "Almond water", "A sealed bottle of almond water.", 5));
-        room.Items.Add(new Weapon("Steel pipe", "A short length of steel pipe.", 7));
-        room.Items.Add(ItemFactory.Create(ItemType.Wearable, "Padded jacket", "A worn jacket with thick padding.", 3));
+        room.Items.Add(_weapons[1]);
+        room.Items.Add(_wearables[2]);
 
         return room;
     }
