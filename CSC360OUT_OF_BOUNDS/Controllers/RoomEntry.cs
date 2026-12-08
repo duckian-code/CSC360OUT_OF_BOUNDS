@@ -13,7 +13,7 @@ public class RoomEntry
     private LinkedListNode<Room>? _currentRoom;
     private bool _hasEscaped;
 
-    // used only locally, so stored in this file
+    // used only locally, stored here
     private enum RoomAction
     {
         Continue,
