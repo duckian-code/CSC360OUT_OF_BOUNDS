@@ -89,7 +89,7 @@ public class GameView
         }
     }
 
-    // Cyan: rooms/actions, green: success, red: failure/damage, yellow: hints/items, bold: prompts/important events.
+    // Cyan: rooms/actions, green: success, red: failure/damage, yellow: hints/items, bold: prompts/important events
     public void WriteStyled(string text, string style = "")
     {
         if (!string.IsNullOrEmpty(style))

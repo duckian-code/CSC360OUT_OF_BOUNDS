@@ -126,7 +126,7 @@ public class RoomEntry
                         break;
                     case RoomAction.EnterExit:
                         leaveRoom = EnterExit(room);
-                        avoidedEncounter = leaveRoom; // T if enter F if not
+                        avoidedEncounter = leaveRoom; // T if enter F if not - guaranteed avoidance if you take an exit
                         break;
                     case RoomAction.EquipItem:
                         EquipItem(room, selectedItem!);
@@ -174,7 +174,7 @@ public class RoomEntry
         var labels = new List<string>();
         var items = new List<Item?>();
 
-        // local private function for managing the actions list - like usage in TS w/capstone
+        // local private function for managing the actions list
         void AddAction(RoomAction action, string label, Item? item = null)
         {
             actions.Add(action);
@@ -339,7 +339,7 @@ public class RoomEntry
 
         if (score <= 7)
         {
-            return "A few piles of objects litter the room, as well as a cubby or two you could hide in. This isn't a bad place to hide.";
+            return "A few piles of objects litter the room, as well as a cubby or two you could hide in. This is a good place to hide.";
         }
 
         return "There are several cubbies and crawl spaces, as well as a few large piles of furniture. This would be a perfect room to hide in.";
@@ -432,7 +432,7 @@ public class RoomEntry
             _view.WriteStyled(
                 "You exit through the wall and return to the hallway where you started.",
                 GameView.Cyan);
-            _view.WriteStyled("Congratulations! You escaped! Try not to end up here again. Not everyone gets so lucky.", GameView.Bold + GameView.Green);
+            _view.WriteStyled("Congratulations! You escaped! Try not to end up here again. Not everyone gets so lucky...", GameView.Bold + GameView.Green);
             _hasEscaped = true;
             return true;
         }

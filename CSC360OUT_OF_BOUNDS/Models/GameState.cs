@@ -8,6 +8,7 @@ public class GameState
     public GameState()
     {
         _random = new Random();
+        AlertLevel = -3; // start the game off slower - three free rooms at game start before Clark starts hunting you
     }
 
     public int AlertLevel { get; private set; }
