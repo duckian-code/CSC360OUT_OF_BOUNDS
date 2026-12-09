@@ -17,5 +17,5 @@ public interface IItemFactory
     // {
     //     return new Weapon(name, description, damage);
     // }
-    public abstract Item Create(string name, string description, int value);
+    abstract Item Create(string name, string description, int value);
 }
