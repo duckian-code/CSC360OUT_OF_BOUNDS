@@ -8,7 +8,8 @@ public class RoomEntry
 {
     private readonly Player _player;
     private readonly GameView _view;
-    private readonly Random _random = new();
+    private readonly Random _random;
+    private readonly GameState _gameState;
     private readonly LinkedList<Room> _roomHistory = new();
     private LinkedListNode<Room>? _currentRoom;
     private bool _hasEscaped;
@@ -38,6 +39,8 @@ public class RoomEntry
     {
         _player = player;
         _view = view;
+        _random = new Random();
+        _gameState = new GameState();
     }
 
     public void EnterStarterRoom()
@@ -65,6 +68,9 @@ public class RoomEntry
             while (!leaveRoom && _player.Health > 0 && !_hasEscaped)
             {
                 DisplayHealth();
+                _view.WriteStyled(_gameState.StatusMessage, GameView.Bold);
+                bool startedInPursuit = _gameState.InPursuit; // permits the pursuit state to be seen before the player is caught
+                bool avoidedEncounter = false; // tracks resetting the state upon entering a room
                 RoomAction? action = ReadAction(room, out Item? selectedItem);
 
                 if (action is null)
@@ -76,6 +82,7 @@ public class RoomEntry
                 {
                     case RoomAction.Continue:
                         MoveToNewRoom();
+                        _gameState.IncreaseAlertAndRoll(1);
                         leaveRoom = true;
                         break;
                     case RoomAction.ContinueExistingPath:
@@ -84,15 +91,31 @@ public class RoomEntry
                         break;
                     case RoomAction.FollowNewPath:
                         FollowNewPath();
+                        _gameState.IncreaseAlertAndRoll(1);
                         leaveRoom = true;
                         break;
                     case RoomAction.Run:
-                        RunForSafety(room);
+                        bool runSucceeded = RunForSafety(room);
                         MoveForwardOrCreateRoom();
+
+                        // success - reduce by 1 .. failure, increase by 2
+                        _gameState.IncreaseAlertAndRoll(runSucceeded ? -1 : 2);
+
+                        if (startedInPursuit && runSucceeded)
+                        {
+                            _gameState.MoveToWarning(1);
+                        }
+
                         leaveRoom = true;
                         break;
                     case RoomAction.Hide:
-                        Hide(room);
+                        bool hideSucceeded = Hide(room);
+
+                        if (startedInPursuit && hideSucceeded)
+                        {
+                            _gameState.MoveToWarning(1);
+                        }
+
                         break;
                     case RoomAction.Backtrack:
                         MoveToRoom(_currentRoom.Previous!);
@@ -103,10 +126,20 @@ public class RoomEntry
                         break;
                     case RoomAction.EnterExit:
                         leaveRoom = EnterExit(room);
+                        avoidedEncounter = leaveRoom; // T if enter F if not
                         break;
                     case RoomAction.EquipItem:
                         EquipItem(room, selectedItem!);
                         break;
+                }
+
+                // accost player if they're in pursuit and did not avoid it
+                if (startedInPursuit && !avoidedEncounter && _gameState.InPursuit && _player.Health > 0)
+                {
+                    if (!HandlePursuerEncounter())
+                    {
+                        return;
+                    }
                 }
             }
         }
@@ -339,7 +372,7 @@ public class RoomEntry
         return actionRoll < score;
     }
 
-    private void RunForSafety(Room room)
+    private bool RunForSafety(Room room)
     {
         bool succeeded = ActionSucceeds(room.RunScore);
         _view.WriteStyled(
@@ -364,14 +397,58 @@ public class RoomEntry
                 _view.WriteStyled($"You injure yourself running! You take {damage} damage.", GameView.Bold + GameView.Red);
             }
         }
+
+        return succeeded;
     }
 
-    private void Hide(Room room)
+    private bool Hide(Room room)
     {
         bool succeeded = ActionSucceeds(room.HideScore);
         _view.WriteStyled(
             succeeded ? "You successfully hide." : "You fail to find a safe hiding place.",
             succeeded ? GameView.Green : GameView.Red);
+        return succeeded;
+    }
+
+    private bool HandlePursuerEncounter()
+    {
+        _view.WriteStyled("The aggressive still life accosts you!", GameView.Bold + GameView.Red);
+        
+        // you got two options, attack or run :)
+        int? choice = _view.ReadAction(new List<string>
+        {
+            "Attack the still life",
+            "Run from the still life"
+        });
+
+        if (choice == 1)
+        {
+            int damage = _player.Damage;
+            _player.SetDamage(1); // reset player damage - item breaks
+
+            if (damage > 5)
+            {
+                _view.WriteStyled("Your attack leaves the still life stunned, and it disappears into the halls.", GameView.Green);
+                _gameState.MoveToWarning(2);
+                return true;
+            }
+
+            _view.WriteStyled("Your attack fails. The still life catches you.", GameView.Bold + GameView.Red);
+            _player.TakeDamage(_player.Health + _player.Defence);
+            return true;
+        }
+
+        // TODO: evaluate escape chance (difficulty testing)
+        if (_random.Next(0, 2) == 0)
+        {
+            _view.WriteStyled("You escape from the still life.", GameView.Green);
+            _gameState.MoveToWarning(1);
+            return true;
+        }
+
+        _view.WriteStyled("You fail to escape. The still life catches you.", GameView.Bold + GameView.Red);
+        _player.TakeDamage(_player.Health + _player.Defence);
+        return true;
     }
 
     private void CheckExit(Room room)
@@ -408,6 +485,8 @@ public class RoomEntry
         }
 
         _view.WriteStyled("You are dropped into a place you have never seen before.", GameView.Yellow);
+
+        _gameState.Reset();
 
         int damage = _random.Next(0, 4);
         _player.TakeDamage(damage);
