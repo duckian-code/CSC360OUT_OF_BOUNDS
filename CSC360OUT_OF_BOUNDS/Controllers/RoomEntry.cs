@@ -69,7 +69,7 @@ public class RoomEntry
             {
                 DisplayHealth();
                 _view.WriteStyled(_gameState.StatusMessage, GameView.Bold);
-                bool startedInPursuit = _gameState.InPursuit; // permits the pursuit state to be seen before the player is caught
+                IStillLifeState stateAtTurnStart = _gameState.CurrentState;
                 bool avoidedEncounter = false; // tracks resetting the state upon entering a room
                 RoomAction? action = ReadAction(room, out Item? selectedItem);
 
@@ -101,9 +101,9 @@ public class RoomEntry
                         // success - reduce by 1 .. failure, increase by 2
                         _gameState.IncreaseAlertAndRoll(runSucceeded ? -1 : 2);
 
-                        if (startedInPursuit && runSucceeded)
+                        if (runSucceeded)
                         {
-                            _gameState.MoveToWarning(1);
+                            stateAtTurnStart.HandleSuccessfulEscape(_gameState);
                         }
 
                         leaveRoom = true;
@@ -111,9 +111,9 @@ public class RoomEntry
                     case RoomAction.Hide:
                         bool hideSucceeded = Hide(room);
 
-                        if (startedInPursuit && hideSucceeded)
+                        if (hideSucceeded)
                         {
-                            _gameState.MoveToWarning(1);
+                            stateAtTurnStart.HandleSuccessfulEscape(_gameState);
                         }
 
                         break;
@@ -133,10 +133,9 @@ public class RoomEntry
                         break;
                 }
 
-                // accost player if they're in pursuit and did not avoid it
-                if (startedInPursuit && !avoidedEncounter && _gameState.InPursuit && _player.Health > 0)
+                if (!avoidedEncounter && _player.Health > 0)
                 {
-                    if (!HandlePursuerEncounter())
+                    if (!stateAtTurnStart.HandleEncounter(_gameState, _player, _view))
                     {
                         return;
                     }
@@ -408,47 +407,6 @@ public class RoomEntry
             succeeded ? "You successfully hide." : "You fail to find a safe hiding place.",
             succeeded ? GameView.Green : GameView.Red);
         return succeeded;
-    }
-
-    private bool HandlePursuerEncounter()
-    {
-        _view.WriteStyled("The aggressive still life accosts you!", GameView.Bold + GameView.Red);
-        
-        // you got two options, attack or run :)
-        int? choice = _view.ReadAction(new List<string>
-        {
-            "Attack the still life",
-            "Run from the still life"
-        });
-
-        if (choice == 1)
-        {
-            int damage = _player.Damage;
-            _player.SetDamage(1); // reset player damage - item breaks
-
-            if (damage > 5)
-            {
-                _view.WriteStyled("Your attack leaves the still life stunned, and it disappears into the halls.", GameView.Green);
-                _gameState.MoveToWarning(2);
-                return true;
-            }
-
-            _view.WriteStyled("Your attack fails. The still life catches you.", GameView.Bold + GameView.Red);
-            _player.TakeDamage(_player.Health + _player.Defence);
-            return true;
-        }
-
-        // TODO: evaluate escape chance (difficulty testing)
-        if (_random.Next(0, 2) == 0)
-        {
-            _view.WriteStyled("You escape from the still life.", GameView.Green);
-            _gameState.MoveToWarning(1);
-            return true;
-        }
-
-        _view.WriteStyled("You fail to escape. The still life catches you.", GameView.Bold + GameView.Red);
-        _player.TakeDamage(_player.Health + _player.Defence);
-        return true;
     }
 
     private void CheckExit(Room room)
