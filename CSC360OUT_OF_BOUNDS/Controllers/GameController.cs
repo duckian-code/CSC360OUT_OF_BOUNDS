@@ -13,26 +13,20 @@ public class GameController
     }
 
     public Player? CurrentPlayer { get; private set; }
-    public Room? CurrentRoom { get; private set; }
+    public Room? CurrentRoom => CurrentPlayer?.CurrentRoom;
 
     public void NewGame()
     {
-        string name;
+        string? name;
 
         do {
             name = _view.ReadPlayerName();
-            if (name is null)
-            {
-                return;
-            }
         } while (string.IsNullOrWhiteSpace(name));
 
         var player = new Player(name.Trim());
         _view.DisplayIntro(player);
 
-        var room = RoomFactory.CreateStartingRoom();
-        CurrentPlayer = player;
-        CurrentRoom = room;
-        _view.DisplayRoom(room);
+        var roomEntryFacade = new RoomEntry(player, _view);
+        roomEntryFacade.EnterStarterRoom();
     }
 }

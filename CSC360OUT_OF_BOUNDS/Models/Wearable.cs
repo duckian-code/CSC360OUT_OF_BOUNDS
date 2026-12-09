@@ -9,5 +9,5 @@ public class Wearable : Item
 
     public int Defence { get; }
 
-    public override void Use(IItemUseTarget target) => target.AddDefence(Defence);
+    public override void Use(IItemUseTarget target) => target.SetDefence(Defence);
 }

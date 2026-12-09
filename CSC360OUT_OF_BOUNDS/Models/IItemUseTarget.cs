@@ -5,5 +5,6 @@ public interface IItemUseTarget
 {
     void RestoreHunger(int amount);
     void TakeDamage(int amount);
-    void AddDefence(int amount);
+    void SetDamage(int amount);
+    void SetDefence(int amount);
 }
