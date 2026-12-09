@@ -9,25 +9,30 @@ public static class RoomFactory
 
     public static Room CreateStartingRoom()
     {
+        FoodFactory foodFactory = new FoodFactory();
+        WeaponFactory weaponFactory = new WeaponFactory();
+        WearableFactory wearableFactory = new WearableFactory();
+        
         // populate starter lists
-        _foodItems[0] = ItemFactory.Create(ItemType.Food, "Almond water", "A sealed bottle of almond water.", 5);
-        _foodItems[1] = ItemFactory.Create(ItemType.Food, "Still-Life Guts", "Dropped remains from a still life.", 3);
-        _foodItems[2] = ItemFactory.Create(ItemType.Food, "Cereal", "An old box of cereal. It's apparently from the 90s.", 7);
+        _foodItems[0] = foodFactory.Create("Almond water", "A sealed bottle of almond water.", 5);
+        _foodItems[1] = foodFactory.Create("Still-Life Guts", "Dropped remains from a still life.", 3);
+        _foodItems[2] = foodFactory.Create("Cereal", "An old box of cereal. It's apparently from the 90s.", 7);
+        
 
-        _weapons[0] = ItemFactory.Create(ItemType.Weapon, "Steel pipe", "A short length of steel pipe.", 7);
-        _weapons[1] = ItemFactory.Create(ItemType.Weapon, "Knife", "A rusty knife.", 5);
-        _weapons[2] = ItemFactory.Create(ItemType.Weapon, "Crowbar", "A heavy crowbar.", 10);
+        _weapons[0] = weaponFactory.Create("Steel pipe", "A short length of steel pipe.", 7);
+        _weapons[1] = weaponFactory.Create("Knife", "A rusty knife.", 5);
+        _weapons[2] = weaponFactory.Create("Crowbar", "A heavy crowbar.", 10);
 
-        _wearables[0] = ItemFactory.Create(ItemType.Wearable, "Padded jacket", "A worn jacket with thick padding.", 3);
-        _wearables[1] = ItemFactory.Create(ItemType.Wearable, "Gloves", "A pair of leather gloves.", 2);
-        _wearables[2] = ItemFactory.Create(ItemType.Wearable, "Bandana", "A colorful bandana.", 1);
+        _wearables[0] = wearableFactory.Create("Padded jacket", "A worn jacket with thick padding.", 3);
+        _wearables[1] = wearableFactory.Create("Gloves", "A pair of leather gloves.", 2);
+        _wearables[2] = wearableFactory.Create("Bandana", "A colorful bandana.", 1);
 
         _stillLifes[0] = StillLifeFactory.Create(StillLifeType.Aggressive, "Still-Life Guts", "Dropped remains from a still life.");
 
         // create starting room
         var room = new Room("Level 0", "Fluorescent lights hum above yellow wallpaper and damp carpet.");
 
-        room.Items.Add(ItemFactory.Create(ItemType.Food, "Almond water", "A sealed bottle of almond water.", 5));
+        room.Items.Add(_foodItems[1]);
         room.Items.Add(_weapons[1]);
         room.Items.Add(_wearables[2]);
 
